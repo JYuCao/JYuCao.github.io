@@ -45,6 +45,7 @@ const notes = defineCollection({
   schema: z.object({
     title: z.string(),
     route: z.string().optional(),
+    description: z.string().optional(),
     label: z.string().optional(),
     order: z.number().optional(),
     markmap: z.record(z.string(), z.unknown()).default({}),

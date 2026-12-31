@@ -1,0 +1,128 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const sections = Astro.props.headings.filter(({ depth }) => depth === 2 || depth === 3);
+---
+
+<div class="reading-layout">
+  {sections.length > 0 && (
+    <details class="toc" open>
+      <summary>本篇目录</summary>
+      <nav aria-label="本篇目录">
+        {sections.map(({ text, slug, depth }) => (
+          <a href={`#${slug}`} class:list={{ subsection: depth === 3 }}>{text}</a>
+        ))}
+      </nav>
+    </details>
+  )}
+  <article class="prose"><slot /></article>
+</div>
+
+<script>
+  const toc = document.querySelector<HTMLDetailsElement>('.toc');
+  if (toc && window.matchMedia('(max-width: 900px)').matches) toc.open = false;
+</script>
+
+<style>
+  .reading-layout {
+    display: grid;
+    grid-template-columns: minmax(0, var(--reading-width)) minmax(210px, 1fr);
+    align-items: start;
+    gap: clamp(2rem, 5vw, 5rem);
+  }
+
+  .toc {
+    position: sticky;
+    top: 6rem;
+    grid-column: 2;
+    grid-row: 1;
+    overflow-y: auto;
+    max-height: calc(100vh - 8rem);
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--border);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  summary {
+    color: var(--accent);
+    font-weight: 750;
+    cursor: pointer;
+  }
+
+  nav {
+    display: grid;
+    gap: 0.65rem;
+    margin-top: 1rem;
+  }
+
+  nav a {
+    color: var(--text);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  nav .subsection {
+    padding-left: 0.85rem;
+    color: var(--text-soft);
+    font-size: 0.84rem;
+  }
+
+  nav a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  article {
+    min-width: 0;
+  }
+
+  article :global(:is(h2, h3, h4)) {
+    scroll-margin-top: 6rem;
+  }
+
+  article > :global(:first-child) {
+    margin-top: 0;
+  }
+
+  article :global(.katex) {
+    font-size: 1.06em;
+  }
+
+  article :global(.katex-display) {
+    overflow: auto hidden;
+    padding: 0.6rem 0;
+  }
+
+  article :global(.katex-display > .katex) {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  article :global(td), article :global(th) {
+    min-width: 6rem;
+    overflow-wrap: normal;
+  }
+
+  @media (max-width: 900px) {
+    .reading-layout {
+      display: block;
+      max-width: var(--reading-width);
+      margin: auto;
+    }
+
+    .toc {
+      position: static;
+      max-height: 50vh;
+      margin-bottom: 1.75rem;
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+  }
+</style>

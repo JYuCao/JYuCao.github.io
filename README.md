@@ -21,7 +21,7 @@ npm run build
 
 - 主页内容和个人资料：`src/content/pages/home.md`
 - 博客文章：`src/content/blog/`
-- 思维导图笔记：`src/content/notes/`，按 `math`、`cn`、`os` 子目录分类
+- 笔记：`src/content/notes/`，按专题建立子目录
 - 新增普通页面：在 `src/content/pages/` 添加 Markdown 文件；文件名会成为页面地址
 - 在普通页面 frontmatter 中设置 `navigation` 后，该页面会自动出现在顶部导航
 - 站点名称和固定导航：`src/config/site.ts`
@@ -47,7 +47,30 @@ navigation:
 
 将它保存为 `src/content/pages/projects.md` 后，会自动生成 `/projects/` 页面并加入导航。省略 `navigation` 即可生成不显示在顶部导航中的独立页面。
 
-笔记使用 Markmap 渲染。每篇笔记需要在 frontmatter 中填写 `title`，可通过 `markmap` 调整导图选项：
+## 新增笔记
+
+专题在 `src/lib/notes.ts` 的 `NOTE_SUBJECTS` 中登记，目录名对应专题键。笔记放在 `src/content/notes/<专题>/<文件名>.md`，站内链接使用生成后的路径，例如 `/notes/generative/ddpm/`。
+
+### 长文笔记
+
+`generative`、`rl`、`tta` 的 `format` 为 `article`。标题取自 frontmatter，二、三级标题自动生成目录。`description` 用于专题列表和页面摘要，`order` 决定同专题内的阅读顺序。行内公式使用 `$...$`，独立公式用单独成行的 `$$` 包围，由 KaTeX 在构建时渲染。
+
+```md
+---
+title: 从 DDPM 理解扩散模型
+description: 推导噪声预测目标与反向采样。
+label: 第 1 篇
+order: 1
+---
+
+## 前向扩散
+
+设单步噪声方差为 $\beta_t$。
+```
+
+### 思维导图
+
+`math`、`cn`、`os` 的 `format` 为 `map`。每篇笔记需要在 frontmatter 中填写 `title`，可通过 `markmap` 调整导图选项。
 
 ```md
 ---

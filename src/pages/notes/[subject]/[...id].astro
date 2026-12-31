@@ -1,6 +1,8 @@
 ---
 import { getCollection, render } from 'astro:content';
 import { Transformer } from 'markmap-lib';
+import 'katex/dist/katex.min.css';
+import NoteArticle from '../../../components/NoteArticle.astro';
 import MarkmapViewer from '../../../components/MarkmapViewer.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import {
@@ -41,14 +43,16 @@ interface Props {
 
 const { subject, note, notes, previous, next } = Astro.props;
 const config = NOTE_SUBJECTS[subject];
-const { Content } = await render(note);
-const bodyWithoutFirstHeading = (note.body ?? '').replace(/^\s*#\s+[^\r\n]+\r?\n+/, '');
-const markmapSource = `# ${note.data.title}\n\n${bodyWithoutFirstHeading}`;
-const transformed = new Transformer().transform(markmapSource);
+const { Content, headings } = await render(note);
+const description = note.data.description ?? (config.format === 'map' ? config.detailDescription : config.description);
+const body = (note.body ?? '').replace(/^\s*#\s+[^\r\n]+\r?\n+/, '');
+const map = config.format === 'map'
+  ? new Transformer().transform(`# ${note.data.title}\n\n${body}`)
+  : null;
 ---
 
-<BaseLayout title={note.data.title} description={`${note.data.title}：${config.detailDescription}`}>
-  <main class="note-page">
+<BaseLayout title={note.data.title} description={description}>
+  <main class:list={['note-page', { 'article-page': !map }]}>
     <header class="note-header">
       <div class="note-heading">
         <nav class="note-breadcrumb" aria-label="面包屑导航">
@@ -60,7 +64,7 @@ const transformed = new Transformer().transform(markmapSource);
         <h1>{note.data.title}</h1>
       </div>
       <label class="note-picker">
-        <span>切换章节</span>
+        <span>{map ? '切换章节' : '切换笔记'}</span>
         <select data-note-select>
           {notes.map((item) => (
             <option value={getNoteUrl(item)} selected={item.id === note.id}>
@@ -71,7 +75,13 @@ const transformed = new Transformer().transform(markmapSource);
       </label>
     </header>
 
-    <MarkmapViewer root={transformed.root} options={note.data.markmap} />
+    {map ? (
+      <MarkmapViewer root={map.root} options={note.data.markmap} />
+    ) : (
+      <NoteArticle headings={headings}>
+        <Content />
+      </NoteArticle>
+    )}
 
     <nav class="note-pagination" aria-label="章节导航">
       {previous ? (
@@ -88,12 +98,14 @@ const transformed = new Transformer().transform(markmapSource);
       ) : <span></span>}
     </nav>
 
-    <details class="note-source">
-      <summary>查看 Markdown 原文</summary>
-      <article class="prose note-source-body">
-        <Content />
-      </article>
-    </details>
+    {map && (
+      <details class="note-source">
+        <summary>查看 Markdown 原文</summary>
+        <article class="prose note-source-body">
+          <Content />
+        </article>
+      </details>
+    )}
   </main>
 </BaseLayout>
 
@@ -109,6 +121,21 @@ const transformed = new Transformer().transform(markmapSource);
     min-height: calc(100vh - 190px);
     margin: 0 auto;
     padding: 2.5rem 0 6rem;
+  }
+
+  .note-page.article-page {
+    max-width: var(--max-width);
+  }
+
+  .article-page .note-header {
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .article-page .note-heading h1 {
+    text-wrap: balance;
+    font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+    line-height: 1.3;
   }
 
   .note-header {
@@ -150,7 +177,8 @@ const transformed = new Transformer().transform(markmapSource);
 
   .note-picker {
     display: grid;
-    flex: 0 1 370px;
+    min-width: 0;
+    flex: 0 0 min(31%, 320px);
     gap: 0.35rem;
     color: var(--text-soft);
     font-size: 0.78rem;
@@ -158,6 +186,8 @@ const transformed = new Transformer().transform(markmapSource);
   }
 
   .note-picker select {
+    min-width: 0;
+    text-overflow: ellipsis;
     width: 100%;
     padding: 0.7rem 2.5rem 0.7rem 0.85rem;
     border: 1px solid var(--border);
@@ -237,6 +267,7 @@ const transformed = new Transformer().transform(markmapSource);
 
     .note-header {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 1.25rem;
     }
 

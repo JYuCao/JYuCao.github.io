@@ -14,41 +14,59 @@ const subjects = (Object.keys(NOTE_SUBJECTS) as NoteSubject[]).map((subject) => 
   config: NOTE_SUBJECTS[subject],
   notes: getNotesBySubject(allNotes, subject),
 }));
+const groups = [
+  { format: 'article', title: '机器学习与具身智能' },
+  { format: 'map', title: '基础课程思维导图' },
+];
 ---
 
-<BaseLayout title="笔记" description="曹家宇的交互式学习笔记与知识地图。">
+<BaseLayout title="笔记" description="曹家宇的机器学习与具身智能专题笔记、基础课程思维导图。">
   <main class="page-shell notes-hub">
     <header class="page-intro">
-      <p class="eyebrow">KNOWLEDGE MAPS</p>
+      <p class="eyebrow">STUDY NOTES</p>
       <h1>笔记</h1>
-      <p>用可缩放、可折叠的思维导图整理知识结构，也保留 Markdown 原文以便检索和复习。</p>
+      <p>记录模型推导、论文阅读与实验分析，用思维导图整理数学和计算机基础知识。</p>
     </header>
 
-    <div class="subject-grid">
-      {subjects.map(({ subject, config, notes }, index) => (
-        <article class:list={['subject-card', `subject-${subject}`]}>
-          <a href={getSubjectUrl(subject)}>
-            <div class="subject-topline">
-              <span class="subject-number">0{index + 1}</span>
-              <span class="subject-count">{notes.length} 篇</span>
-            </div>
-            <p class="subject-eyebrow">{config.eyebrow}</p>
-            <h2>{config.title}</h2>
-            <p>{config.description}</p>
-            <ul aria-label={`${config.title}内容示例`}>
-              {notes.slice(0, 3).map((note) => <li>{note.data.title}</li>)}
-            </ul>
-            <span class="subject-open" aria-hidden="true">进入专题 →</span>
-          </a>
-        </article>
-      ))}
-    </div>
+    {groups.map((group) => (
+      <section>
+        <h2>{group.title}</h2>
+        <div class="subject-grid">
+          {subjects.filter(({ config }) => config.format === group.format).map(({ subject, config, notes }, index) => (
+            <article class:list={['subject-card', `subject-${subject}`]}>
+              <a href={getSubjectUrl(subject)}>
+                <div class="subject-topline">
+                  <span class="subject-number">0{index + 1}</span>
+                  <span class="subject-count">{notes.length} 篇</span>
+                </div>
+                <p class="subject-eyebrow">{config.eyebrow}</p>
+                <h3>{config.title}</h3>
+                <p>{config.description}</p>
+                <ul aria-label={`${config.title}内容示例`}>
+                  {notes.slice(0, 3).map((note) => <li>{note.data.title}</li>)}
+                </ul>
+                <span class="subject-open" aria-hidden="true">进入专题 →</span>
+              </a>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
   </main>
 </BaseLayout>
 
 <style>
   .notes-hub {
     max-width: 1220px;
+  }
+
+  section + section {
+    margin-top: 3rem;
+  }
+
+  section h2 {
+    font-size: 1.3rem;
+    margin: 0 0 1rem;
   }
 
   .subject-grid {
@@ -61,7 +79,8 @@ const subjects = (Object.keys(NOTE_SUBJECTS) as NoteSubject[]).map((subject) => 
     position: relative;
     display: flex;
     overflow: hidden;
-    min-height: 430px;
+    height: 100%;
+    min-height: 370px;
     padding: 1.6rem;
     border: 1px solid var(--border);
     border-radius: 22px;
@@ -94,7 +113,7 @@ const subjects = (Object.keys(NOTE_SUBJECTS) as NoteSubject[]).map((subject) => 
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 3.2rem;
+    margin-bottom: 2rem;
     color: var(--text-soft);
     font-size: 0.8rem;
     font-weight: 750;
@@ -114,14 +133,14 @@ const subjects = (Object.keys(NOTE_SUBJECTS) as NoteSubject[]).map((subject) => 
     letter-spacing: 0.14em;
   }
 
-  .subject-card h2 {
+  .subject-card h3 {
     margin: 0.45rem 0 0.7rem;
-    font-size: clamp(1.65rem, 3vw, 2.15rem);
+    font-size: clamp(1.5rem, 2.5vw, 1.95rem);
     line-height: 1.15;
     letter-spacing: -0.035em;
   }
 
-  .subject-card h2 + p {
+  .subject-card h3 + p {
     margin: 0;
     color: var(--text-soft);
     font-size: 0.92rem;

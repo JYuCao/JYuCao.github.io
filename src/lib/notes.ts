@@ -1,7 +1,29 @@
 import type { CollectionEntry } from 'astro:content';
 
 export const NOTE_SUBJECTS = {
+  generative: {
+    format: 'article',
+    title: '生成模型',
+    shortTitle: '生成模型',
+    eyebrow: 'GENERATIVE MODELS',
+    description: '从 DDPM 的逐步去噪出发，推导连续时间下的速度场与采样过程。',
+  },
+  rl: {
+    format: 'article',
+    title: '强化学习与世界模型',
+    shortTitle: '强化学习',
+    eyebrow: 'REINFORCEMENT LEARNING',
+    description: '从真实轨迹上的策略梯度，到潜在空间中的想象与决策。',
+  },
+  tta: {
+    format: 'article',
+    title: '测试时适应',
+    shortTitle: '测试时适应',
+    eyebrow: 'TEST-TIME ADAPTATION',
+    description: '以视觉语言导航为例，研究智能体如何利用在线经验更新策略。',
+  },
   math: {
+    format: 'map',
     title: '数学笔记',
     shortTitle: '数学',
     eyebrow: 'MATH NOTES',
@@ -9,6 +31,7 @@ export const NOTE_SUBJECTS = {
     detailDescription: '交互式数学思维导图与 Markdown 笔记。',
   },
   cn: {
+    format: 'map',
     title: '计算机网络',
     shortTitle: '计网',
     eyebrow: 'COMPUTER NETWORKS',
@@ -16,6 +39,7 @@ export const NOTE_SUBJECTS = {
     detailDescription: '交互式计算机网络思维导图与 Markdown 笔记。',
   },
   os: {
+    format: 'map',
     title: '操作系统',
     shortTitle: '操作系统',
     eyebrow: 'OPERATING SYSTEMS',

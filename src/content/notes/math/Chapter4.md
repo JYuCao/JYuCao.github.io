@@ -72,7 +72,7 @@ markmap:
 特解为$y^*=\frac{1}{aD^2+aD+1}\cdot f(x)$
   - 型1：$f(x)=e^{kx}$，见$D$就换$k$，若为$0$，提$x$求导
   - 型2：$f(x)=sin ax/\cos ax$，见$D^2$换$-a^2$，剩下的$D$用平方差
-  - 型3：$f(x)=e^{kx}\varphi(x)$，提$e^{kx}，改$F(D)$为$F(D+k)$
+  - 型3：$f(x)=e^{kx}\varphi(x)$，提$e^{kx}$，改$F(D)$为$F(D+k)$
   - 型4：$f(x)$为x的多项式，$F(D)$凑几何级数和$\frac{a}{1-q}$，然后展开
   - 型5：$f(x)=P_n(x)\sin ax/P_n(x)\cos ax$，欧拉方程
 
